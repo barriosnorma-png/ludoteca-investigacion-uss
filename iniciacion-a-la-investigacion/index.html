@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ludoteca Virtual USS</title>
+<style>
+* {box-sizing:border-box}
+body {
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f4f1fa;
+ color:#34204b;
+}
+header {
+ background:linear-gradient(135deg,#54218a,#301052);
+ color:white;
+ text-align:center;
+ padding:45px 20px;
+}
+.logo {
+ font-size:65px;
+ font-weight:900;
+ color:#9cff00;
+}
+h1 {font-size:32px}
+main {
+ max-width:1100px;
+ margin:auto;
+ padding:30px 20px;
+}
+.juegos {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+ gap:22px;
+}
+.tarjeta {
+ background:white;
+ border-radius:20px;
+ padding:25px;
+ box-shadow:0 5px 18px #00000015;
+ border-top:6px solid #77ce00;
+ transition:transform .2s;
+}
+.tarjeta:hover {transform:translateY(-5px)}
+.numero {
+ color:#54218a;
+ font-weight:bold;
+}
+.emoji {font-size:48px;margin:15px 0}
+a.jugar {
+ display:block;
+ background:#54218a;
+ color:white;
+ padding:13px;
+ border-radius:12px;
+ text-decoration:none;
+ text-align:center;
+ font-weight:bold;
+}
+a.jugar:hover {
+ background:#77ce00;
+ color:#301052;
+}
+footer {
+ background:#301052;
+ color:white;
+ padding:25px;
+ text-align:center;
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">USS</div>
+<p>Universidad Señor de Sipán</p>
+<h1>LUDOTECA VIRTUAL ACADÉMICA</h1>
+<h2>Iniciación a la Investigación</h2>
+<p>Aprender · Jugar · Investigar</p>
+<p>Dra. Norma Barrios Meneses</p>
+</header>
+<main>
+<h2>🎮 Selecciona tu sesión de clase</h2>
+<p>Fortalece tus competencias investigativas jugando.</p>
+<div class="juegos" id="juegos"></div>
+</main>
+<footer>
+Dra. Norma Barrios Meneses<br>
+Innovación pedagógica y formación investigativa
+</footer>
+<script>
+const sesiones = [
+ [7,"Detectives de la investigación","🔎"],
+ [8,"Misión Monografía","🚀"],
+ [9,"Rescata el párrafo","📝"],
+ [10,"Detectives de las figuras","📊"],
+ [11,"Reto Perú","🇵🇪"],
+ [12,"Rescata al investigador","🏆"]
+];
+
+const contenedor = document.getElementById("juegos");
+
+async function cargar(){
+ let archivos=[];
+ try {
+  const respuesta=await fetch(
+   "https://api.github.com/repos/barriosnorma-png/ludoteca-investigacion-uss/contents/"
+  );
+  if(!respuesta.ok) throw new Error();
+  archivos=await respuesta.json();
+ } catch(error){
+  contenedor.textContent="No se pudieron cargar los juegos. Recarga la página.";
+  return;
+ }
+ sesiones.forEach(([numero,titulo,emoji])=>{
+  const patron=new RegExp("^SESION\\s+0?"+numero+"\\b","i");
+  const archivo=archivos.find(a=>
+   patron.test(a.name.normalize("NFD").replace(/[\u0300-\u036f]/g,""))
+   && a.name.toLowerCase().endsWith(".html")
+  );
+  const tarjeta=document.createElement("article");
+  tarjeta.className="tarjeta";
+  tarjeta.innerHTML=`
+   <div class="numero">SESIÓN ${String(numero).padStart(2,"0")}</div>
+   <div class="emoji">${emoji}</div>
+   <h2>${titulo}</h2>
+  `;
+  if(archivo){
+   const enlace=document.createElement("a");
+   enlace.className="jugar";
+   enlace.href="../"+encodeURIComponent(archivo.name);
+   enlace.textContent="¡Vamos a jugar!";
+   tarjeta.appendChild(enlace);
+  }else{
+   tarjeta.append("Actividad pendiente de vincular");
+  }
+  contenedor.appendChild(tarjeta);
+ });
+}
+cargar();
+</script>
+</body>
+</html>
